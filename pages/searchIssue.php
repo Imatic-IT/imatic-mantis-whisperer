@@ -82,19 +82,33 @@ class IssueSearch
         return $query;
     }
 
+    /**
+     * Case-insensitive match of a text column against the next query parameter.
+     * Ignores diacritics as well when the Mantis core offers it (Imatic fork with the
+     * PostgreSQL "unaccent" extension installed); otherwise a plain ILIKE.
+     */
+    private function ilike(string $column): string
+    {
+        if (function_exists('db_helper_unaccent')) {
+            return db_helper_unaccent($column) . ' ILIKE ' . db_helper_unaccent(db_param());
+        }
+
+        return $column . ' ILIKE ' . db_param();
+    }
+
     private function getPostgresQuery(): string
     {
         $query = 'SELECT b.id, b.summary, b.project_id, b.status FROM ' . db_get_table('bug') . ' b';
         $query .= ' JOIN ' . db_get_table('bug_text') . ' bt ON bt.id = b.bug_text_id';
         $query .= ' WHERE b.status NOT IN (' . implode(',', $this->excludedStatuses) . ')';
-        $query .= ' AND ( b.summary ILIKE ' . db_param();
+        $query .= ' AND ( ' . $this->ilike('b.summary');
 
         if ($this->shouldSearchByDescription()) {
-            $query .= ' OR bt.description ILIKE ' . db_param();
+            $query .= ' OR ' . $this->ilike('bt.description');
         }
 
         if ($this->schouldSearchByAdditionalInformation()) {
-            $query .= ' OR bt.additional_information ILIKE ' . db_param();
+            $query .= ' OR ' . $this->ilike('bt.additional_information');
         }
 
         if ($this->shouldSearchById()) {

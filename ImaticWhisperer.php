@@ -6,7 +6,7 @@ class ImaticWhispererPlugin extends MantisPlugin
     {
         $this->name = 'Imatic whisperer';
         $this->description = 'This plugin provides autocomplete for issue id in MantisBT.';
-        $this->version = '0.1.2';
+        $this->version = '0.1.3';
         $this->requires = [
             'MantisCore' => '2.0.0',
         ];

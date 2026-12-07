@@ -56,6 +56,8 @@ public function config(): array
 
 - **Search by Issue Number**: The plugin allows users to search for issues not only by their summary but also by their unique issue number. This includes support for formats with leading zeros, ensuring that all relevant issues can be easily found.
 
+- **Diacritics-insensitive search**: On PostgreSQL the text search ignores diacritics as well as case (`prilis` finds `Příliš`), provided the Mantis core offers `db_helper_unaccent()` (Imatic fork) and the `unaccent` extension is installed in the database (`CREATE EXTENSION unaccent`). Without either, the search stays accent-sensitive.
+
 - **Project Grouping**: When displaying search results, the plugin groups issues by the current project first. This means that if you are currently working within a specific project, any relevant issues from that project will be prioritized in the results. After grouping by the current project, the remaining issues are then organized by their respective project names.
 
 - **Sorting by Issue Status**: Within each project grouping, issues are sorted by their status.
